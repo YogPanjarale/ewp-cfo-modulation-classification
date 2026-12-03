@@ -12,12 +12,22 @@ $z_{ci}$ is the logit of class $c$ on copy $i$, $E_i\in[0,N]$ is the power-law s
 number of samples per frame. Only the temperature $T$ and weight $\kappa$ are tuned. $\kappa=0$ gives logit
 pooling, and a large $\kappa$ gives estimate-then-classify.
 
+## Files
+
+| File | Contents |
+|---|---|
+| `ewp.py` | offset bank, derotation, power-law score, bank logits, EWP / pooling / power decisions |
+| `networks.py` | `make(name)` for the nine networks of the letter |
+| `nets/` | one file per network, our implementations from the papers (no trained weights) |
+| `tests/` | checks on the networks: `python tests/test_networks.py` |
+
 ## Usage
 
 ```python
-import ewp
+import ewp, networks
 f = ewp.offset_grid(25e3, 1e3)                    # bank: +-25 kHz in 1 kHz steps (J = 51)
 E = ewp.power_score(x, f, fs_hz=1e6)              # x: complex frames [B, N]  ->  [B, J]
+model = networks.make('cnn2').eval()              # then load your trained weights
 z = ewp.bank_logits(model, x, f, fs_hz=1e6)       # model: real I/Q [B, 2, N] -> logits [B, C]
 y_hat = ewp.ewp_decision(z, E, T, kappa, N=x.shape[1])
 ```
