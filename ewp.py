@@ -13,7 +13,7 @@ Frames are complex baseband tensors x of shape [B, N]. Offsets are given in Hz t
 import math
 import torch
 
-__all__ = ['offset_grid', 'derotate', 'power_score', 'ewp_decision']
+__all__ = ['offset_grid', 'derotate', 'power_normalize', 'bank_logits', 'power_score', 'ewp_decision', 'pool_decision', 'power_decision']
 
 
 def offset_grid(w_max_hz, step_hz=1000.0, device=None):
@@ -27,6 +27,25 @@ def derotate(x, f_hz, fs_hz):
     n = torch.arange(x.shape[-1], device=x.device, dtype=torch.float32)
     phi = (f_hz.to(x.device) / fs_hz)[:, None]
     return x[:, None, :] * torch.exp(-2j * math.pi * phi * n[None, :])
+
+
+def power_normalize(iq):
+    """Scale a real I/Q batch [B, 2, N] to unit average power per frame (the input normalisation used in the letter)."""
+    rms = (iq.square().sum(1).mean(-1) + 1e-12).sqrt()
+    return iq / rms[:, None, None]
+
+
+@torch.inference_mode()
+def bank_logits(model, x, f_hz, fs_hz, batch=1024, classes=None):
+    """Logits of a frozen classifier on every derotated copy. model maps [B, 2, N] real I/Q to [B, C] logits.
+    classes: optional index tensor to keep a subset of the model's outputs. Returns float [B, J, C]."""
+    out = []
+    for f in f_hz:
+        xr = derotate(x, f.reshape(1), fs_hz)[:, 0]
+        lg = torch.cat([model(power_normalize(torch.stack((xr[i:i + batch].real, xr[i:i + batch].imag), 1)))
+                        for i in range(0, len(xr), batch)]).float()
+        out.append(lg if classes is None else lg[:, classes])
+    return torch.stack(out, 1)
 
 
 def power_score(x, f_hz, fs_hz, orders=(4, 8)):
@@ -52,3 +71,13 @@ def ewp_decision(z, E, T, kappa, N=128):
     """EWP class decision. z: logits [B, J, C]; E: power scores [B, J] in [0, N]; N: samples per frame.
     Returns class indices [B]."""
     return _ewp(z, E, T, kappa, N)
+
+
+def pool_decision(z, T):
+    """Logit pooling over copies (EWP with kappa = 0)."""
+    return torch.logsumexp(z / T, 1).argmax(1)
+
+
+def power_decision(z, E):
+    """Estimate-then-classify: classify the single copy with the largest power score."""
+    return z[torch.arange(len(z)), E.argmax(1)].argmax(1)

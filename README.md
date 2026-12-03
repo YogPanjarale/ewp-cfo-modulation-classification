@@ -18,8 +18,15 @@ pooling, and a large $\kappa$ gives estimate-then-classify.
 import ewp
 f = ewp.offset_grid(25e3, 1e3)                    # bank: +-25 kHz in 1 kHz steps (J = 51)
 E = ewp.power_score(x, f, fs_hz=1e6)              # x: complex frames [B, N]  ->  [B, J]
-y_hat = ewp.ewp_decision(z, E, T, kappa, N=x.shape[1])   # z: classifier logits on the derotated copies [B, J, C]
+z = ewp.bank_logits(model, x, f, fs_hz=1e6)       # model: real I/Q [B, 2, N] -> logits [B, C]
+y_hat = ewp.ewp_decision(z, E, T, kappa, N=x.shape[1])
 ```
+
+`bank_logits` scales every copy to unit average power before it enters the network, as in the letter.
+
+## Requirements
+
+Python 3.9+, PyTorch 2.x. A GPU is optional.
 
 ## License
 
