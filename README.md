@@ -20,6 +20,7 @@ pooling, and a large $\kappa$ gives estimate-then-classify.
 | `data.py` | simulator frames, RadioML2016.10a loading and split, offset injection |
 | `train.py` | training on RadioML2016.10a or simulator frames, settings of the letter |
 | `calibrate.py` | chooses and freezes $(T,\kappa)$ for one network on calibration frames |
+| `evaluate.py` | test accuracy of all methods: simulator frames (Tables I, II), RadioML with four or all eleven classes |
 | `networks.py` | `make(name)` for the nine networks of the letter |
 | `nets/` | one file per network, our implementations from the papers (no trained weights) |
 | `settings/ewp_settings.json` | frozen $(T,\kappa)$ for the nine networks of the letter |

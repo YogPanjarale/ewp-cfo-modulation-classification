@@ -109,7 +109,10 @@ class _NumpyOnly(pickle.Unpickler):
 
 def load_radioml(path):
     """RML2016.10a_dict.pkl -> x float32 [220000, 2, 128], y class index (CLASSES), snr dB, and the train/val/test
-    split used in the letter (600/200/200 frames of every (class, SNR) pair)."""
+    split used in the letter (600/200/200 frames of every (class, SNR) pair). Also reads the .npz cache of train.py."""
+    if str(path).endswith('.npz'):
+        with np.load(path) as z:
+            return z['x'], z['y'], z['snr'], {k: z[k] for k in ('train', 'val', 'test')}
     with open(path, 'rb') as fh:
         d = _NumpyOnly(fh, encoding='latin1').load()
     keys = sorted(d)
@@ -135,4 +138,16 @@ def radioml_test_frames(x, y, snr, test_ids, W=25000, labels=(18, 10, 4, 0), see
         f = rng.uniform(-W, W, len(ids)) * 1e-6
         out[s] = ((xc * np.exp(2j * np.pi * f[:, None] * np.arange(N)[None])).astype(np.complex64),
                   np.array([IDX.index(c) for c in y[ids]]))
+    return out
+
+
+def radioml11_test_frames(x, y, snr, test_ids, W=25000, labels=(18, 10, 4, 0), seed=43):
+    """All eleven classes of the RadioML test split with an injected offset uniform in +-W Hz.
+    Returns {snr_label: (complex64 [B, N], labels as CLASSES indices)}; 2,200 frames per label."""
+    rng = np.random.default_rng(seed); out = {}
+    for s in labels:
+        ids = np.sort(test_ids[snr[test_ids] == s])
+        xc = x[ids, 0] + 1j * x[ids, 1]
+        f = rng.uniform(-W, W, len(ids)) * 1e-6
+        out[s] = ((xc * np.exp(2j * np.pi * f[:, None] * np.arange(N)[None])).astype(np.complex64), y[ids].astype(np.int64))
     return out
