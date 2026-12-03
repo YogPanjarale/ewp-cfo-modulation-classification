@@ -1,0 +1,26 @@
+# Evidence-weighted frequency-offset pooling (EWP)
+
+Code for the letter *Evidence-Weighted Frequency-Offset Pooling for Short-Frame Modulation Classification*.
+
+EWP makes a modulation classifier that was trained over a narrow carrier-frequency-offset (CFO) range work over a
+wide one, without retraining. The frame is derotated by every offset of a bank, the frozen classifier scores
+each copy, and the copies are pooled with weights from the classical fourth/eighth-power offset score:
+
+$$\hat c=\arg\max_c \log\sum_i \exp\!\left(\frac{z_{ci}}{T}+\kappa N E_i\right)$$
+
+$z_{ci}$ is the logit of class $c$ on copy $i$, $E_i\in[0,N]$ is the power-law score of copy $i$, and $N$ is the
+number of samples per frame. Only the temperature $T$ and weight $\kappa$ are tuned. $\kappa=0$ gives logit
+pooling, and a large $\kappa$ gives estimate-then-classify.
+
+## Usage
+
+```python
+import ewp
+f = ewp.offset_grid(25e3, 1e3)                    # bank: +-25 kHz in 1 kHz steps (J = 51)
+E = ewp.power_score(x, f, fs_hz=1e6)              # x: complex frames [B, N]  ->  [B, J]
+y_hat = ewp.ewp_decision(z, E, T, kappa, N=x.shape[1])   # z: classifier logits on the derotated copies [B, J, C]
+```
+
+## License
+
+MIT, see `LICENSE`.
