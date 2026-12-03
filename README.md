@@ -18,6 +18,7 @@ pooling, and a large $\kappa$ gives estimate-then-classify.
 |---|---|
 | `ewp.py` | offset bank, derotation, power-law score, bank logits, EWP / pooling / power decisions |
 | `data.py` | simulator frames, RadioML2016.10a loading and split, offset injection |
+| `train.py` | training on RadioML2016.10a or simulator frames, settings of the letter |
 | `networks.py` | `make(name)` for the nine networks of the letter |
 | `nets/` | one file per network, our implementations from the papers (no trained weights) |
 | `tests/` | checks on the networks: `python tests/test_networks.py` |
