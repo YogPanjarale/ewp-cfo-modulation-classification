@@ -13,7 +13,8 @@ Frames are complex baseband tensors x of shape [B, N]. Offsets are given in Hz t
 import math
 import torch
 
-__all__ = ['offset_grid', 'derotate', 'power_normalize', 'bank_logits', 'power_score', 'ewp_decision', 'pool_decision', 'power_decision']
+__all__ = ['offset_grid', 'derotate', 'power_normalize', 'bank_logits', 'power_score', 'ewp_decision',
+           'pool_decision', 'power_decision', 'calibrate']
 
 
 def offset_grid(w_max_hz, step_hz=1000.0, device=None):
@@ -81,3 +82,17 @@ def pool_decision(z, T):
 def power_decision(z, E):
     """Estimate-then-classify: classify the single copy with the largest power score."""
     return z[torch.arange(len(z)), E.argmax(1)].argmax(1)
+
+
+def calibrate(cells, Ts=(0.1, 0.2, 0.3, 0.5, 1.0, 2.0, 3.0, 5.0, 10.0),
+              kappas=(0, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1), N=128):
+    """Choose (T, kappa) by mean accuracy over calibration cells, each a tuple (z [B,J,C], E [B,J], y [B]).
+    Use labelled calibration frames that are disjoint from the test frames. Returns (T, kappa, score).
+    For the pooling baseline's T (pool_T), pass kappas=(0,)."""
+    best = None
+    for T in Ts:
+        for k in kappas:
+            s = sum(float((_ewp(z, E, T, k, N) == y).float().mean()) for z, E, y in cells) / len(cells)
+            if best is None or s > best[2]:
+                best = (T, k, s)
+    return best

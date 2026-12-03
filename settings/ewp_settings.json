@@ -1,0 +1,50 @@
+{
+ "_note": "Frozen (T, kappa) of the letter, chosen once per network on labelled calibration frames that are disjoint from all test frames. Networks: trained on RadioML2016.10a (11 classes) with offsets uniform in +-5 kHz; decisions over BPSK, QPSK, 8PSK, QAM16. Bank: +-25 kHz in 1 kHz steps (J = 51), fs = 1 MHz, N = 128 samples. pool_T: best T for logit pooling (kappa = 0). These values belong to our checkpoints; for your own checkpoints, run calibrate.py.",
+ "networks": {
+  "cnn2": {
+   "T": 0.5,
+   "kappa": 0.003,
+   "pool_T": 0.5
+  },
+  "resnet": {
+   "T": 3.0,
+   "kappa": 0.01,
+   "pool_T": 3.0
+  },
+  "lstm": {
+   "T": 1.0,
+   "kappa": 0.003,
+   "pool_T": 0.5
+  },
+  "feat": {
+   "T": 1.0,
+   "kappa": 0.003,
+   "pool_T": 0.5
+  },
+  "adamr": {
+   "T": 1.0,
+   "kappa": 0.003,
+   "pool_T": 1.0
+  },
+  "ffrcnet": {
+   "T": 0.5,
+   "kappa": 0.01,
+   "pool_T": 1.0
+  },
+  "gtmhtcm": {
+   "T": 1.0,
+   "kappa": 0.003,
+   "pool_T": 1.0
+  },
+  "kef": {
+   "T": 1.0,
+   "kappa": 0.003,
+   "pool_T": 0.5
+  },
+  "dstcn": {
+   "T": 1.0,
+   "kappa": 0.003,
+   "pool_T": 1.0
+  }
+ }
+}

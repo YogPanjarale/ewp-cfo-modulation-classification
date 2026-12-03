@@ -16,11 +16,13 @@ pooling, and a large $\kappa$ gives estimate-then-classify.
 
 | File | Contents |
 |---|---|
-| `ewp.py` | offset bank, derotation, power-law score, bank logits, EWP / pooling / power decisions |
+| `ewp.py` | offset bank, derotation, power-law score, bank logits, EWP / pooling / power decisions, $(T,\kappa)$ calibration |
 | `data.py` | simulator frames, RadioML2016.10a loading and split, offset injection |
 | `train.py` | training on RadioML2016.10a or simulator frames, settings of the letter |
+| `calibrate.py` | chooses and freezes $(T,\kappa)$ for one network on calibration frames |
 | `networks.py` | `make(name)` for the nine networks of the letter |
 | `nets/` | one file per network, our implementations from the papers (no trained weights) |
+| `settings/ewp_settings.json` | frozen $(T,\kappa)$ for the nine networks of the letter |
 | `tests/` | checks on the networks: `python tests/test_networks.py` |
 
 ## Usage
@@ -31,6 +33,7 @@ f = ewp.offset_grid(25e3, 1e3)                    # bank: +-25 kHz in 1 kHz step
 E = ewp.power_score(x, f, fs_hz=1e6)              # x: complex frames [B, N]  ->  [B, J]
 model = networks.make('cnn2').eval()              # then load your trained weights
 z = ewp.bank_logits(model, x, f, fs_hz=1e6)       # model: real I/Q [B, 2, N] -> logits [B, C]
+T, kappa, _ = ewp.calibrate([(z_cal, E_cal, y_cal)])   # on labelled frames kept apart from the test set
 y_hat = ewp.ewp_decision(z, E, T, kappa, N=x.shape[1])
 ```
 
