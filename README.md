@@ -41,9 +41,38 @@ y_hat = ewp.ewp_decision(z, E, T, kappa, N=x.shape[1])
 
 `bank_logits` scales every copy to unit average power before it enters the network, as in the letter.
 
+## Reproducing the letter
+
+Download `RML2016.10a_dict.pkl` (RadioML2016.10a). The commands below are for one network (bash); repeat them for
+`cnn2 resnet lstm feat adamr ffrcnet gtmhtcm kef dstcn`.
+
+```bash
+NET=cnn2
+# 1. train: narrow (+-5 kHz) seeds 301-305 and wide (+-25 kHz) seeds 301-308
+#    (the first run reads the .pkl and writes rml.npz; later runs read rml.npz)
+for s in 301 302 303 304 305; do
+  python train.py --data radioml --radioml RML2016.10a_dict.pkl --cache rml.npz --net $NET --width 5000 --seed $s; done
+for s in 301 302 303 304 305 306 307 308; do
+  python train.py --data radioml --cache rml.npz --net $NET --width 25000 --seed $s; done
+# 2. choose and freeze (T, kappa) on the calibration frames
+python calibrate.py --net $NET --ckpt runs/radioml_${NET}_W5000_s30{1..5}/best.pt --out settings/my_settings.json
+# 3. test: Table I (simulator frames); add --test radioml or --test radioml11 --radioml rml.npz for RadioML
+python evaluate.py --net $NET --narrow runs/radioml_${NET}_W5000_s30{1..5}/best.pt \
+  --wide runs/radioml_${NET}_W25000_s30{1..8}/best.pt --settings settings/my_settings.json
+```
+
+A run whose `summary.json` says `"failed": true` is retrained once with seed + 1000 and takes the place of the failed
+seed. For the simulator-trained models of Table II, train with `--data sim --width 5000` and `--width 25000`, seeds
+401-403, calibrate them into their own settings file, and evaluate with `--test sim` and `--test radioml`.
+
+All runs of the letter took about 89 GPU-hours on a laptop RTX 4060; KEF, FEA-T and AD-AMR take the longest.
+Retrained networks may not match our numbers exactly, since GPU training is not bit-reproducible. With our
+checkpoints, `evaluate.py --fp16` reproduces the letter's tables. The over-the-air results need the captures, which
+are not in this repository.
+
 ## Requirements
 
-Python 3.9+, PyTorch 2.x. A GPU is optional.
+Python 3.9+, PyTorch 2.x, NumPy. A GPU is optional.
 
 ## License
 
