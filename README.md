@@ -12,6 +12,8 @@ $z_{ci}$ is the logit of class $c$ on copy $i$, $E_i\in[0,N]$ is the power-law s
 number of samples per frame. Only the temperature $T$ and weight $\kappa$ are tuned. $\kappa=0$ gives logit
 pooling, and a large $\kappa$ gives estimate-then-classify.
 
+![EWP block diagram](figures/ewp_diagram.png)
+
 ## Files
 
 | File | Contents |
@@ -24,6 +26,7 @@ pooling, and a large $\kappa$ gives estimate-then-classify.
 | `example.py` | EWP end to end on a few simulator frames (CPU, under a minute) |
 | `networks.py` | `make(name)` for the nine networks of the letter |
 | `ota/` | over-the-air capture, processing and scoring (see `ota/README.md`) |
+| `figures/` | scripts for Fig. 2 (`score_hit.py`) and Fig. 4 (`ota_sweep.py`), and the figures shown below |
 | `nets/` | one file per network, our implementations from the papers (no trained weights) |
 | `settings/ewp_settings.json` | frozen $(T,\kappa)$ for the nine networks of the letter |
 | `tests/` | checks on the networks: `python tests/test_networks.py` |
@@ -68,6 +71,20 @@ seed. For the simulator-trained models of Table II, train with `--data sim --wid
 All runs of the letter took about 89 GPU-hours on a laptop RTX 4060; KEF, FEA-T and AD-AMR take the longest.
 Retrained networks may not match our numbers exactly, since GPU training is not bit-reproducible. The over-the-air
 captures are not in this repository.
+
+## Figures
+
+**Fig. 2.** How often the power-score peak lands within ±1 kHz of the true offset, per RadioML class (18 dB label).
+The score finds the offset for BPSK, QPSK, PAM4 and AM-DSB, but rarely for 8PSK and QAM16.
+`python figures/score_hit.py --radioml rml.npz`
+
+![Score peak hit rate per RadioML class](figures/score_hit.png)
+
+**Fig. 4.** Over-the-air sweep: accuracy on the received frames at each receiver offset, mean over the nine networks,
+and EWP's margin over one wide model and the eight-model ensemble.
+`python figures/ota_sweep.py results/ota_sweep.json` (from `ota.score summary --per-step` on the sweep runs)
+
+![Over-the-air sweep](figures/ota_sweep.png)
 
 ## Requirements
 

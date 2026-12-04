@@ -95,7 +95,7 @@ def frames(a):
     if D and D['_runs'] != [str(r) for r in a.runs]:
         raise SystemExit(f'{cache} holds other runs; use another --cache')
     D.update(_runs=[str(r) for r in a.runs], _burst=torch.tensor(burst), _run=torch.tensor(run), _lab=torch.tensor(lab),
-             _cmd_hz=torch.tensor(np.round(cmd * 1e6 / 1000) * 1000))
+             _cmd_hz=torch.tensor(np.round(cmd * 1e6 / 1000) * 1000), _meas_hz=torch.tensor(nu * 1e6))
     entry = {'settings': cal, 'conds': list(a.conds), 'narrow': [], 'wide': [], 'sha256': {}}
     for role, ckpts in (('wide', a.wide), ('narrow', a.narrow)):
         for c in ckpts:
@@ -167,6 +167,8 @@ def summary(a):
     if a.per_step:                                      # Fig. 4: received frames by commanded offset
         cmd = D['_cmd_hz'].numpy(); bcmd = np.zeros(NB); bcmd[burst] = cmd; steps = sorted(set(cmd.tolist()))
         rng = np.random.default_rng(0); res['_per_step'] = {}
+        meas = D['_meas_hz'].numpy()                    # pilot-measured offset, the x-axis of Fig. 4
+        res['_measured_median_hz'] = {str(int(s)): round(float(np.median(meas[cmd == s])), 1) for s in steps}
         for net, e in D['nets'].items():
             C = counts(e, 'real'); out = {}
             for s in steps:

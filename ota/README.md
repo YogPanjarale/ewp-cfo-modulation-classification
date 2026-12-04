@@ -22,6 +22,7 @@ python -m ota.process captures/r01                           # bursts, reference
 python -m ota.score frames --net cnn2 --narrow <narrow best.pt> --wide <wide best.pt> \
     --runs captures/r01 ... captures/r16 --cache results/ota_natural.pt
 python -m ota.score summary --cache results/ota_natural.pt   # add --per-step for a sweep (Fig. 4)
+python figures/ota_sweep.py results/ota_sweep.json          # Fig. 4 from the sweep summary
 ```
 
 - **probe:** set the RX gain until the signal is near -15 dBFS with no clipping. Our boards were about 44 kHz apart,
