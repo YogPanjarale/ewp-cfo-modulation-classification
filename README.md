@@ -64,9 +64,25 @@ python evaluate.py --net $NET --narrow runs/radioml_${NET}_W5000_s30{1..5}/best.
   --wide runs/radioml_${NET}_W25000_s30{1..8}/best.pt --settings settings/my_settings.json
 ```
 
-A run with `"failed": true` in `summary.json` is retrained once as seed + 1000 and takes the place of the failed
-seed. For the simulator-trained models of Table II, train with `--data sim --width 5000` and `--width 25000`, seeds
+For the simulator-trained models of Table II, train with `--data sim --width 5000` and `--width 25000`, seeds
 401-403, calibrate them into a separate settings file, and evaluate with `--test sim` and `--test radioml`.
+
+**Settings of the letter** (the defaults of the scripts)
+
+- **Training** (`train.py`): one recipe for all nine networks. Adam with learning rate 1e-3, batch 512, gradient-norm
+  clipping at 1.0. The learning rate is halved after 3 epochs without a lower validation loss, training stops after 8,
+  at most 100 epochs, and the checkpoint with the lowest validation loss is kept.
+  - RadioML2016.10a: 3-epoch linear warm-up; each training frame gets a new offset, uniform in +-w, at every epoch;
+    the validation split has no offset.
+  - Simulator: 40,000 clean frames per class; each frame gets a new offset (uniform in +-w), phase, and noise at an
+    E_s/N0 uniform in 0-30 dB at every epoch.
+- **Failed runs**: a run fails if its best validation loss stays above 2.2 on RadioML2016.10a (chance: ln 11 = 2.40)
+  or 1.35 on simulator frames (ln 4 = 1.39); `summary.json` then shows `"failed": true`. It is retrained once as
+  seed + 1000, which replaces the failed seed. In the letter this happened for three wide LSTM runs (seeds 303, 305
+  and 306).
+- **Calibration** (`calibrate.py`): T from {0.1, 0.2, 0.3, 0.5, 1, 2, 3, 5, 10} and kappa from {0, 0.0003, 0.001,
+  0.003, 0.01, 0.03, 0.1, 0.3, 1}, by mean accuracy on the calibration frames; the pooling baseline gets its own T
+  with kappa = 0. The values chosen for the letter are in `settings/ewp_settings.json`.
 
 All runs of the letter took about 89 GPU-hours on a laptop RTX 4060; KEF, FEA-T and AD-AMR take the longest.
 Retrained networks may not match our numbers exactly, since GPU training is not bit-reproducible. The over-the-air
