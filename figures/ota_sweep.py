@@ -26,7 +26,7 @@ def clean(ax):
 
 
 fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.5, 2.35), sharex=True, gridspec_kw={'height_ratios': [2.1, 1]})
-kw = dict(ms=4.0, markeredgecolor='white', markeredgewidth=0.4)
+kw = dict(ms=5.5, markeredgecolor='white', markeredgewidth=0.5)
 a1.fill_between(x, m['wide'], m['ewp'], color=style.BLUE, alpha=0.12, lw=0)
 a1.plot(x, m['nobank'], color=style.GREY, ls=':', marker='v', lw=0.7, label='Narrow, no bank', **kw)
 a1.plot(x, m['ens'], color=style.GREEN, ls='-.', marker='^', lw=0.7, label='Eight-model ensemble', **kw)
